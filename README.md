@@ -4,17 +4,17 @@ A freelance opportunity aggregation platform with personalized Telegram notifica
 
 ## Overview
 
-Freelance Aggregator is designed to collect freelance opportunities from authorized websites and Telegram channels, process and classify them, and deliver relevant opportunities to users based on their individual preferences.
+Freelance Aggregator is designed to collect freelance opportunities from authorized websites and Telegram channels, process and classify them, and deliver relevant opportunities based on individual user preferences.
 
 The initial target market is Russia.
 
 ## Project Status
 
-The project is in early development.
+Early development.
 
-The initial development environment, dependency management, code quality tools, automated testing, and continuous integration have been configured.
+Project initialization, dependency management, code quality tools, automated testing, and continuous integration have been configured.
 
-Application functionality is currently under development.
+Application functionality is under development.
 
 ## Planned Features
 
@@ -45,34 +45,29 @@ Application functionality is currently under development.
 
 - FastAPI
 - Aiogram
+- Pydantic
 - SQLAlchemy
 - Alembic
 - PostgreSQL
 - Redis
 - Celery
 - HTTPX
-- Pydantic
 - Docker and Docker Compose
 - Nginx
 
-## Prerequisites
+## Getting Started
+
+### Prerequisites
 
 - Python 3.12
 - uv
 - Git
 
-## Getting Started
-
-Clone the repository:
+### Installation
 
 ```bash
 git clone https://github.com/SAMSONOVprodby/freelance-aggregator.git
 cd freelance-aggregator
-```
-
-Install project dependencies:
-
-```bash
 uv sync --locked
 ```
 
@@ -84,43 +79,45 @@ uv run --locked python -c "import freelance_aggregator; print('OK')"
 
 ## Development Commands
 
-Run linting:
+### Linting
 
 ```bash
 uv run --locked ruff check .
 ```
 
-Format code:
+### Formatting
 
 ```bash
 uv run --locked ruff format .
 ```
 
-Check formatting:
+### Formatting Check
 
 ```bash
 uv run --locked ruff format --check .
 ```
 
-Run static type checking:
+### Static Type Checking
 
 ```bash
 uv run --locked mypy
 ```
 
-Run tests:
+### Testing
 
 ```bash
 uv run --locked pytest
 ```
 
-Run tests with coverage:
+### Test Coverage
 
 ```bash
 uv run --locked pytest --cov=freelance_aggregator --cov-report=term-missing
 ```
 
-Validate the dependency lockfile:
+The minimum overall coverage threshold is 80%.
+
+### Lockfile Validation
 
 ```bash
 uv lock --check
@@ -141,20 +138,40 @@ freelance-aggregator/
 │   └── test_smoke.py
 ├── .gitignore
 ├── .python-version
-├── CONTRIBUTING.md
 ├── README.md
 ├── pyproject.toml
 └── uv.lock
 ```
 
+## Development Workflow
+
+Development is organized into epics and implementation tasks.
+
+- One development branch per epic.
+- One GitHub Issue per epic.
+- One commit per completed implementation task.
+- One Pull Request per epic.
+- All CI checks must pass before merging.
+- Merge commits preserve implementation history.
+
+Branch naming examples:
+
+```text
+dev-001-project-foundation
+dev-002-core-infrastructure
+```
+
+Commit messages follow the Conventional Commits format.
+
 ## Development Principles
 
-- Keep the architecture simple and maintainable.
 - Follow KISS, DRY, and YAGNI principles.
-- Prefer explicit behavior over unnecessary abstractions.
 - Use a modular monolith architecture.
+- Prefer explicit behavior over unnecessary abstractions.
 - Maintain strict static typing.
 - Test meaningful application behavior.
 - Introduce dependencies only when necessary.
+- Avoid redundant tests and infrastructure.
+- Keep documentation concise and up to date.
 - Collect data exclusively from authorized sources.
 - Prioritize security and user privacy.
