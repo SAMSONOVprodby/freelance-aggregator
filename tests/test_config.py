@@ -1,6 +1,5 @@
 """Tests for application configuration."""
 
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -12,27 +11,7 @@ from freelance_aggregator.core.config import (
     get_settings,
 )
 
-
-@pytest.fixture(autouse=True)
-def isolate_settings(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> Iterator[None]:
-    """Isolate settings from the local development environment."""
-    for variable in (
-        "APP_APP_NAME",
-        "APP_ENVIRONMENT",
-        "APP_DEBUG",
-        "APP_LOG_LEVEL",
-    ):
-        monkeypatch.delenv(variable, raising=False)
-
-    monkeypatch.chdir(tmp_path)
-    get_settings.cache_clear()
-
-    yield
-
-    get_settings.cache_clear()
+pytestmark = pytest.mark.usefixtures("isolate_settings")
 
 
 def test_default_settings() -> None:
@@ -47,10 +26,10 @@ def test_default_settings() -> None:
 def test_settings_from_environment(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("APP_APP_NAME", "Test Application")
-    monkeypatch.setenv("APP_ENVIRONMENT", "testing")
-    monkeypatch.setenv("APP_DEBUG", "true")
-    monkeypatch.setenv("APP_LOG_LEVEL", "DEBUG")
+    monkeypatch.setenv("APP_NAME", "Test Application")
+    monkeypatch.setenv("ENVIRONMENT", "testing")
+    monkeypatch.setenv("DEBUG", "true")
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
 
     settings = Settings()
 
@@ -62,7 +41,7 @@ def test_settings_from_environment(
 
 def test_settings_from_dotenv(tmp_path: Path) -> None:
     (tmp_path / ".env").write_text(
-        "APP_ENVIRONMENT=testing\nAPP_DEBUG=true\nAPP_LOG_LEVEL=WARNING\n",
+        "ENVIRONMENT=testing\nDEBUG=true\nLOG_LEVEL=WARNING\n",
         encoding="utf-8",
     )
 
@@ -78,11 +57,11 @@ def test_environment_overrides_dotenv(
     tmp_path: Path,
 ) -> None:
     (tmp_path / ".env").write_text(
-        "APP_LOG_LEVEL=WARNING\n",
+        "LOG_LEVEL=WARNING\n",
         encoding="utf-8",
     )
 
-    monkeypatch.setenv("APP_LOG_LEVEL", "ERROR")
+    monkeypatch.setenv("LOG_LEVEL", "ERROR")
 
     assert Settings().log_level == "ERROR"
 
@@ -90,7 +69,7 @@ def test_environment_overrides_dotenv(
 def test_constructor_overrides_environment(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("APP_LOG_LEVEL", "WARNING")
+    monkeypatch.setenv("LOG_LEVEL", "WARNING")
 
     assert Settings(log_level="ERROR").log_level == "ERROR"
 
@@ -98,9 +77,9 @@ def test_constructor_overrides_environment(
 @pytest.mark.parametrize(
     ("variable", "value"),
     [
-        ("APP_ENVIRONMENT", "invalid"),
-        ("APP_LOG_LEVEL", "INVALID"),
-        ("APP_DEBUG", "invalid"),
+        ("ENVIRONMENT", "invalid"),
+        ("LOG_LEVEL", "INVALID"),
+        ("DEBUG", "invalid"),
     ],
 )
 def test_invalid_environment_values(
@@ -131,6 +110,7 @@ def test_valid_environment_combinations(
     settings = Settings(
         environment=environment,
         debug=debug,
+        postgres_password="test_password",
     )
 
     assert settings.environment == environment
@@ -145,6 +125,7 @@ def test_production_rejects_debug_mode() -> None:
         Settings(
             environment=Environment.PRODUCTION,
             debug=True,
+            postgres_password="test_password",
         )
 
 
@@ -175,7 +156,7 @@ def test_settings_cache_can_be_cleared(
 ) -> None:
     original = get_settings()
 
-    monkeypatch.setenv("APP_LOG_LEVEL", "ERROR")
+    monkeypatch.setenv("LOG_LEVEL", "ERROR")
 
     assert get_settings() is original
 
