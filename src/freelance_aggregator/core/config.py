@@ -1,6 +1,7 @@
 import functools
 from enum import StrEnum
 from typing import Literal, Self
+from urllib.parse import quote
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -37,6 +38,17 @@ class Settings(BaseSettings):
     db_pool_timeout: int = Field(default=30, ge=1)
     db_pool_recycle: int = Field(default=1800, ge=1)
 
+    redis_host: str = Field(default="127.0.0.1", min_length=1)
+    redis_port: int = Field(default=6379, ge=1, le=65535)
+    redis_password: SecretStr = SecretStr("")
+    redis_db: int = Field(default=0, ge=0, le=15)
+
+    celery_worker_concurrency: int = Field(default=2, ge=1)
+    celery_task_soft_time_limit: int = Field(default=240, ge=1)
+    celery_task_time_limit: int = Field(default=300, ge=1)
+    celery_worker_prefetch_multiplier: int = Field(default=1, ge=1)
+    celery_broker_visibility_timeout: int = Field(default=3600, ge=1)
+
     @model_validator(mode="after")
     def check_debug_in_production(self) -> Self:
         if self.environment == Environment.PRODUCTION and self.debug:
@@ -62,6 +74,27 @@ class Settings(BaseSettings):
             port=self.postgres_port,
             database=self.postgres_db,
         )
+
+    @property
+    def redis_url(self) -> str:
+        if self.redis_password.get_secret_value():
+            redis_password = quote(self.redis_password.get_secret_value(), safe="")
+            return f"redis://:{redis_password}@{self.redis_host}:{self.redis_port}/{self.redis_db}"
+        return f"redis://{self.redis_host}:{self.redis_port}/{self.redis_db}"
+
+    @model_validator(mode="after")
+    def check_celery_task_time_limit(self) -> Self:
+        if self.celery_task_time_limit <= self.celery_task_soft_time_limit:
+            raise ValueError(
+                "Celery soft time limit must be less than hard time limit."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def check_visibility_timeout(self) -> Self:
+        if self.celery_broker_visibility_timeout <= self.celery_task_time_limit:
+            raise ValueError("Celery visibility timeout must exceed task time limit.")
+        return self
 
 
 @functools.lru_cache
