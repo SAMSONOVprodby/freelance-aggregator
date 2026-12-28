@@ -1,10 +1,12 @@
 from freelance_aggregator.sources.adapters.api import APIAdapter
 from freelance_aggregator.sources.adapters.base import SourceAdapter
+from freelance_aggregator.sources.adapters.html import HTMLAdapter
 from freelance_aggregator.sources.adapters.synthetic import SyntheticAdapter
 
 _ADAPTERS: dict[str, type[SourceAdapter]] = {
     "synthetic": SyntheticAdapter,
     "api": APIAdapter,
+    "html": HTMLAdapter,
 }
 
 
