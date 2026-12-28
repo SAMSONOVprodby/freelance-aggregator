@@ -3,9 +3,12 @@
 import os
 from collections.abc import Iterator
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
+from fastapi.testclient import TestClient
 
+from freelance_aggregator.api.app import create_app
 from freelance_aggregator.core.config import Settings, get_settings
 
 
@@ -28,3 +31,12 @@ def isolate_settings(
         yield
     finally:
         get_settings.cache_clear()
+
+
+@pytest.fixture
+def client():
+    app = create_app(Settings())
+
+    with patch("freelance_aggregator.api.app.configure_logging"):
+        with TestClient(app) as test_client:
+            yield test_client

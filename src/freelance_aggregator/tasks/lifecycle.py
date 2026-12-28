@@ -1,8 +1,9 @@
-from celery.signals import worker_process_init, worker_process_shutdown
+from celery.signals import setup_logging, worker_process_init, worker_process_shutdown
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from freelance_aggregator.core.config import get_settings
+from freelance_aggregator.core.logging import configure_logging
 from freelance_aggregator.db.engine import create_sync_engine
 from freelance_aggregator.db.session import create_sync_session_factory
 
@@ -51,3 +52,8 @@ def _on_worker_process_init(**kwargs: object) -> None:
 @worker_process_shutdown.connect
 def _on_worker_process_shutdown(**kwargs: object) -> None:
     shutdown_worker_database()
+
+
+@setup_logging.connect
+def _setup_logging(**kwargs: object) -> None:
+    configure_logging(get_settings())

@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     celery_task_time_limit: int = Field(default=300, ge=1)
     celery_worker_prefetch_multiplier: int = Field(default=1, ge=1)
     celery_broker_visibility_timeout: int = Field(default=3600, ge=1)
+    health_check_timeout: float = Field(default=3.0, gt=0)
 
     @model_validator(mode="after")
     def check_debug_in_production(self) -> Self:
