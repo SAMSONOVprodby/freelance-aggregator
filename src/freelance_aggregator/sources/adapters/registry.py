@@ -1,6 +1,9 @@
 from freelance_aggregator.sources.adapters.base import SourceAdapter
+from freelance_aggregator.sources.adapters.synthetic import SyntheticAdapter
 
-_ADAPTERS: dict[str, type[SourceAdapter]] = {}
+_ADAPTERS: dict[str, type[SourceAdapter]] = {
+    "synthetic": SyntheticAdapter,
+}
 
 
 def get_adapter(adapter_key: str) -> SourceAdapter:
