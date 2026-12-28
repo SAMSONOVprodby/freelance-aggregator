@@ -5,6 +5,7 @@ from alembic import context
 from freelance_aggregator.core.config import get_settings
 from freelance_aggregator.db.base import Base
 from freelance_aggregator.db.engine import create_sync_engine
+from freelance_aggregator.sources import models as _source_models  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
