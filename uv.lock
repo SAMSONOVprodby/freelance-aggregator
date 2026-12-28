@@ -264,6 +264,7 @@ dependencies = [
     { name = "alembic" },
     { name = "celery", extra = ["redis"] },
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "kombu" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
@@ -276,7 +277,6 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "celery-types" },
-    { name = "httpx" },
     { name = "httpx2" },
     { name = "mypy" },
     { name = "pytest" },
@@ -289,6 +289,7 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.13,<2.0" },
     { name = "celery", extras = ["redis"], specifier = ">=5.4,<6.0" },
     { name = "fastapi", specifier = ">=0.168.5" },
+    { name = "httpx", specifier = ">=0.28,<1.0" },
     { name = "kombu", specifier = ">=5.7.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
@@ -301,7 +302,6 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "celery-types", specifier = ">=0.26.0" },
-    { name = "httpx", specifier = ">=0.29.0" },
     { name = "httpx2", specifier = ">=2.18.2" },
     { name = "mypy", specifier = ">=2.5.0" },
     { name = "pytest", specifier = ">=9.2.0" },
