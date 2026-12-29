@@ -40,12 +40,18 @@ def create_celery_app(settings: Settings) -> Celery:
         broker_transport_options={
             "visibility_timeout": settings.celery_broker_visibility_timeout
         },
-        beat_schedule={},
+        beat_schedule={
+            "schedule-due-sources": {
+                "task": ("freelance_aggregator.tasks.ingestion.schedule_sources"),
+                "schedule": 30.0,
+            },
+        },
         result_backend=None,
         task_acks_late=False,
         task_reject_on_worker_lost=False,
         task_track_started=False,
         task_create_missing_queues=False,
+        imports=("freelance_aggregator.tasks.ingestion",),
     )
 
     return app

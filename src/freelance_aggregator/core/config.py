@@ -21,6 +21,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
         extra="ignore",
         frozen=True,
+        env_ignore_empty=True,
     )
 
     app_name: str = "Freelance Aggregator"
@@ -49,6 +50,10 @@ class Settings(BaseSettings):
     celery_worker_prefetch_multiplier: int = Field(default=1, ge=1)
     celery_broker_visibility_timeout: int = Field(default=3600, ge=1)
     health_check_timeout: float = Field(default=3.0, gt=0)
+
+    telegram_api_id: int | None = Field(default=None, gt=0)
+    telegram_api_hash: SecretStr = SecretStr("")
+    telegram_session: SecretStr = SecretStr("")
 
     @model_validator(mode="after")
     def check_debug_in_production(self) -> Self:
