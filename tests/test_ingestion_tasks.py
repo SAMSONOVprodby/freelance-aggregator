@@ -73,6 +73,12 @@ def test_schedule_sources(monkeypatch):
         delay,
     )
 
+    monkeypatch.setattr(
+        ingestion,
+        "recover_stale_source_runs",
+        MagicMock(),
+    )
+
     ingestion.schedule_sources.run()
 
     get_sources.assert_called_once()
@@ -101,6 +107,12 @@ def test_schedule_without_sources(monkeypatch):
         ingestion.collect_source_task,
         "delay",
         delay,
+    )
+
+    monkeypatch.setattr(
+        ingestion,
+        "recover_stale_source_runs",
+        MagicMock(),
     )
 
     ingestion.schedule_sources.run()

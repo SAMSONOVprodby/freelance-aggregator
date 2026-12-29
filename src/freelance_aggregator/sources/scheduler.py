@@ -1,12 +1,13 @@
 from datetime import datetime
 
-from sqlalchemy import or_, select
+from sqlalchemy import exists, or_, select
 from sqlalchemy.orm import Session
 
 from freelance_aggregator.sources.enums import (
     SourcePermissionStatus,
+    SourceRunStatus,
 )
-from freelance_aggregator.sources.models import Source
+from freelance_aggregator.sources.models import Source, SourceRun
 from freelance_aggregator.sources.permissions import can_collect
 
 
@@ -22,6 +23,10 @@ def get_due_sources(
             or_(
                 Source.next_fetch_at.is_(None),
                 Source.next_fetch_at <= now,
+            ),
+            ~exists().where(
+                SourceRun.source_id == Source.id,
+                SourceRun.status == SourceRunStatus.RUNNING,
             ),
         )
         .order_by(
